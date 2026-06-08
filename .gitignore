@@ -1,0 +1,12 @@
+.DS_Store
+.venv
+.idea
+*.kdbx
+*.pyc
+__pycache__
+.coverage
+.coverage.*
+.mypy_cache
+.pytest_cache
+.ruff_cache
+htmlcov
