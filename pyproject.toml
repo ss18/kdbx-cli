@@ -1,12 +1,29 @@
 [project]
 name = "kdbx-cli"
 version = "0.1.0"
-description = "Add your description here"
+description = "CLI utility for simple operations on KeePass (.kdbx) databases"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Semen Zhydenko" }]
 requires-python = ">=3.13"
+keywords = ["keepass", "kdbx", "cli", "password"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Topic :: Utilities",
+]
 dependencies = [
     "pykeepass>=4.1.1.post1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ss18/kdbx-cli"
+Repository = "https://github.com/ss18/kdbx-cli"
+Issues = "https://github.com/ss18/kdbx-cli/issues"
 
 [project.scripts]
 kdbx-cli = "kdbx_cli.main:main"
