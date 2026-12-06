@@ -1,0 +1,33 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    name: Build & publish to PyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/kdbx-cli/
+    permissions:
+      id-token: write # required for PyPI Trusted Publishing
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install Python and dependencies
+        run: uv sync --locked
+
+      - name: Run checks and tests
+        run: make test
+
+      - name: Build
+        run: uv build
+
+      - name: Publish
+        run: uv publish
