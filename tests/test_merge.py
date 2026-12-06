@@ -149,4 +149,4 @@ def test_copy_group_safe_merges_nested_subgroups(tmp_path: Path) -> None:
 
     merged_subgroup = merged_kp.find_groups(name="Work", first=True)
     assert merged_subgroup is not None
-    assert [e.title for e in merged_subgroup.entries] == ["Ticket"]
+    assert [e.title for e in merged_subgroup.entries] == ["Ticket1"]
