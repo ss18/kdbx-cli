@@ -40,6 +40,34 @@ The output path must not already exist — `merge` refuses to overwrite an exist
 If an entry exists in more than one source database (matched by UUID, or by title/username/URL),
 the newer one (by modification time) wins.
 
+## Listing entries
+
+List entries in a tree of groups:
+
+```sh
+uv run kdbx-cli list --db personal.kdbx
+```
+
+Passwords are hidden by default. To include them explicitly:
+
+```sh
+uv run kdbx-cli list --db personal.kdbx --show-passwords
+```
+
+Pass `--password PASSWORD` for non-interactive use, or omit it to enter the database password
+securely at the prompt.
+
+## Changing the database password
+
+Change a database's master password in place:
+
+```sh
+uv run kdbx-cli change-password --db personal.kdbx
+```
+
+The current password is prompted securely, followed by the new password twice for confirmation.
+For scripted use, pass `--password` and `--new-password`.
+
 ### Passwords
 
 By default you'll be prompted for the password of each source database and of the new output
