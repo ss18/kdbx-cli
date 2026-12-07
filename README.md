@@ -1,5 +1,7 @@
 # kdbx-cli
 
+[![PyPI downloads](https://img.shields.io/pypi/dm/kdbx-cli)](https://pypistats.org/packages/kdbx-cli)
+
 A CLI utility for performing simple operations on KeePass (`.kdbx`) database files.
 
 ## Requirements
