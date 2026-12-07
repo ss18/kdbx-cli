@@ -1,18 +1,47 @@
 import argparse
-import getpass
 import os
-import sys
-from typing import NoReturn
 
-from pykeepass import PyKeePass, create_database
-from pykeepass.exceptions import CredentialsError
-
-from kdbx_cli.merge import copy_group_safe
+from kdbx_cli.change_password import run_change_password
+from kdbx_cli.listing import run_list
+from kdbx_cli.merge import run_merge
 
 
 def build_parser() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
     parser = argparse.ArgumentParser(prog="kdbx-cli", description="Operate on KeePass databases")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    list_parser = subparsers.add_parser("list", help="List entries in a KeePass database")
+    list_parser.add_argument("--db", required=True, metavar="PATH", help="Path to a .kdbx database")
+    list_parser.add_argument(
+        "--password",
+        metavar="PASSWORD",
+        help="Password for the database (prompted if omitted)",
+    )
+    list_parser.add_argument(
+        "--show-passwords",
+        "--show-password",
+        "--show-secrets",
+        dest="show_passwords",
+        action="store_true",
+        help="Include entry passwords in the output (hidden by default)",
+    )
+
+    change_password_parser = subparsers.add_parser(
+        "change-password", help="Change a KeePass database's master password"
+    )
+    change_password_parser.add_argument(
+        "--db", required=True, metavar="PATH", help="Path to the .kdbx database"
+    )
+    change_password_parser.add_argument(
+        "--password",
+        metavar="PASSWORD",
+        help="Current database password (prompted if omitted)",
+    )
+    change_password_parser.add_argument(
+        "--new-password",
+        metavar="PASSWORD",
+        help="New database password (prompted twice if omitted)",
+    )
 
     merge_parser = subparsers.add_parser(
         "merge", help="Merge two or more KeePass databases into one"
@@ -44,11 +73,6 @@ def build_parser() -> tuple[argparse.ArgumentParser, argparse.ArgumentParser]:
     return parser, merge_parser
 
 
-def fail(message: str) -> NoReturn:
-    print(f"Error: {message}", file=sys.stderr)
-    sys.exit(1)
-
-
 def validate_merge_args(merge_parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     if len(args.dbs) < 2:
         merge_parser.error("at least 2 --db entries are required to merge")
@@ -62,39 +86,15 @@ def validate_merge_args(merge_parser: argparse.ArgumentParser, args: argparse.Na
         merge_parser.error(f"output file already exists, refusing to overwrite: {args.output}")
 
 
-def open_database(path: str, password: str | None) -> PyKeePass:
-    if not os.path.isfile(path):
-        fail(f"database not found: {path}")
-
-    password = password or getpass.getpass(f"Password for {path}: ")
-    try:
-        return PyKeePass(path, password=password)
-    except CredentialsError:
-        fail(f"wrong password for database: {path}")
-
-
-def run_merge(args: argparse.Namespace) -> None:
-    passwords = args.passwords or [None] * len(args.dbs)
-    source_dbs = [open_database(path, password) for path, password in zip(args.dbs, passwords)]
-
-    output_password = args.output_password or getpass.getpass(
-        f"Password for output {args.output}: "
-    )
-    create_database(args.output, password=output_password)
-    merged_kp = PyKeePass(args.output, password=output_password)
-
-    for source_kp in source_dbs:
-        copy_group_safe(merged_kp, source_kp.root_group, merged_kp.root_group)
-
-    merged_kp.save()
-    print("Merge completed successfully →", args.output)
-
-
 def main() -> None:
     parser, merge_parser = build_parser()
     args = parser.parse_args()
 
-    if args.command == "merge":  # pragma: no branch — only subcommand that exists so far
+    if args.command == "list":
+        run_list(args)
+    elif args.command == "change-password":
+        run_change_password(args)
+    elif args.command == "merge":
         validate_merge_args(merge_parser, args)
         run_merge(args)
 
